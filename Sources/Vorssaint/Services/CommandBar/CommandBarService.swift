@@ -3855,7 +3855,7 @@ final class CommandBarService: ObservableObject {
                     return nil
                 }
                 // Handed back untouched when there is no grid to walk.
-                return self.moveCategory(-1) ? nil : event
+                return self.moveCategory(L10n.shared.language.horizontalNavigationStep(-1)) ? nil : event
             case kVK_RightArrow:
                 if CommandBarEmojiGridNavigation.consumesHorizontalArrow(
                     gridIsNavigable: self.isEmojiGridNavigable,
@@ -3864,7 +3864,7 @@ final class CommandBarService: ObservableObject {
                     self.moveSelectionInGrid(1, 0, columns: self.emojiGridColumns)
                     return nil
                 }
-                return self.moveCategory(1) ? nil : event
+                return self.moveCategory(L10n.shared.language.horizontalNavigationStep(1)) ? nil : event
             case kVK_Tab:
                 self.completeSelection()
                 return nil

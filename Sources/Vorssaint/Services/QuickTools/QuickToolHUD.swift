@@ -190,7 +190,7 @@ enum QuickToolHUD {
                                 windowShadow: Bool = true,
                                 acceptsMouse: Bool = false,
                                 collapses: Bool = false) {
-        let host = NSHostingController(rootView: content)
+        let host = NSHostingController(rootView: AppLocalizedView { content })
         host.view.layoutSubtreeIfNeeded()
         let size = host.view.fittingSize
 
