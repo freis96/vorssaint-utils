@@ -1982,7 +1982,7 @@ extension FeatureHubStrings {
 extension FeatureHubStrings {
     static let ar = FeatureHubStrings(
         pageTitle: "الميزات",
-        searchPlaceholder: "Search features",
+        searchPlaceholder: "البحث في الميزات",
         intro: "ثبّت ما تستخدمه فقط. تختفي الميزات التي تلغي تثبيتها من التطبيق كله وتتوقف عن التحميل.",
         tabFeatures: "الميزات",
         tabPermissions: "الأذونات",

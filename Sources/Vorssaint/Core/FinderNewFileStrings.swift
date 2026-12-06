@@ -37,6 +37,30 @@ struct FinderNewFileStrings {
     }
 
     private static let table: [String: Self] = [
+        "ar": .init(
+            title: "ملف جديد",
+            description: "أنشئ مستندات من قوالب في Finder، بما في ذلك في iCloud Drive.",
+            toolbarHint: "ابحث عن ملف جديد في شريط أدوات Finder أو تحت » في النافذة الضيقة.",
+            restoreToolbar: "استعادة زر شريط الأدوات",
+            restoreInstructions: "في Finder، اختر عرض > تخصيص شريط الأدوات. اسحب ملف جديد إلى شريط الأدوات، ثم انقر تم.",
+            enable: "تفعيل ملف جديد",
+            extensionWarning: "امتداد Finder متوقف.",
+            create: "إنشاء",
+            cancel: "إلغاء",
+            error: "تعذر إنشاء الملف",
+            text: "مستند نصي",
+            page: "Finder",
+            customTitle: "مستندات مخصصة",
+            addItem: "إضافة مستند",
+            menuName: "الاسم في القائمة",
+            fileName: "اسم الملف",
+            suffixLabel: "الامتداد",
+            templateLabel: "القالب",
+            emptyTemplate: "ملف فارغ",
+            defaultContent: "المحتوى الافتراضي",
+            templateHelp: "اختر ملفًا عاديًا حتى 64 ميغابايت. تُحفظ نسخة خاصة على هذا الـMac. بدون قالب، يُنشأ ملف فارغ.",
+            invalidItem: "أدخل اسمًا للقائمة واسم ملف وامتدادًا صالحين."
+        ),
         "en-US": .init(
             title: "New File",
             description: "Create documents from templates in Finder, including in iCloud Drive.",

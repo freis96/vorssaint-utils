@@ -3611,11 +3611,11 @@ extension ClipboardFeatureStrings {
         includeImagesFiles: "حفظ الصور والملفات المنسوخة أيضًا",
         includeImagesFilesCaption: "تُضاف الصور إلى السجل وتُحفظ الملفات كروابط إلى مواقعها. ثبّتها والصقها كأي عنصر نصي.",
         imageEntryLabel: "صورة",
-        cardKindText: "Text",
-        cardKindLink: "Link",
-        cardKindColor: "Color",
-        cardKindFile: "File",
-        cardCharacterCountFormat: "%d characters",
+        cardKindText: "نص",
+        cardKindLink: "رابط",
+        cardKindColor: "لون",
+        cardKindFile: "ملف",
+        cardCharacterCountFormat: "عدد الأحرف: %d",
         fileCountFormat: "عدد الملفات: %d",
         pasteImageAsFile: "لصق الصور المنسوخة كملفات",
         pasteImageAsFileCaption: "عندما يكون Finder نشطًا، يحفظ ⌘V الصورة المنسوخة بصيغة PNG في المجلد الحالي.",
@@ -3640,9 +3640,9 @@ extension ClipboardFeatureStrings {
         historyLayoutCards: "بطاقات",
         historyLayoutList: "قائمة",
         showSourceAppIconsInList: "إظهار أيقونات التطبيقات المصدر في عرض القائمة",
-        addNote: "Add Description…",
-        editNote: "Edit Description…",
-        noteTitle: "Description"
+        addNote: "إضافة وصف…",
+        editNote: "تعديل الوصف…",
+        noteTitle: "الوصف"
     )
 }
 

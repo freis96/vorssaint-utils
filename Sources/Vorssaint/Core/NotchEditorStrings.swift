@@ -137,7 +137,7 @@ extension FeatureStrings {
             activationTime: "وقت التنشيط",
             activationTimeHint: "أبقِ المؤشر فوق الجزيرة لهذه المدة لفتحها.",
             activationTimeFormat: "%.2f ث",
-            closeOnPointerExit: "Close when the pointer leaves",
+            closeOnPointerExit: "الإغلاق عند مغادرة المؤشر",
             closeTime: "وقت الإغلاق",
             closeTimeHint: "ينتظر هذه المدة بعد مغادرة المؤشر للجزيرة قبل إغلاقها.",
             enableFeatureFormat: "فعّل “%@” في الميزات.",

@@ -31,7 +31,7 @@ enum LocalizationTests {
             if name.hasSuffix("/ar") {
                 let technicalTerms: Set<String> = [
                     "CPU", "GPU", "PID", "PID %d", "Shift", "Option", "Control", "Command", "Caps Lock",
-                    "Vorssaint", "Dock", "Apple", "App Store", "Homebrew", "Liquid Glass", "USB", "SMART",
+                    "Vorssaint", "Dock", "Finder", "Apple", "App Store", "Homebrew", "Liquid Glass", "USB", "SMART",
                     "GIF", "FPS", "ISO 8601", "Formulae", "Casks", "Wi-Fi", "Bluetooth", "%", "%@ -> %@",
                     "example.com", ";email", "myemail@example.com",
                 ]

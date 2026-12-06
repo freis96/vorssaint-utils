@@ -1759,8 +1759,8 @@ extension NotchStrings {
         playbackPosition: "موضع التشغيل",
         musicHint: "تظهر الموسيقى وأدوات التحكم بالتشغيل هنا.",
         music: "الموسيقى",
-        levelBelow: "Show levels at the bottom",
-        levelBelowHint: "With Dynamic Island open, volume, brightness and keyboard light appear in a row along its bottom edge instead of the top row.",
+        levelBelow: "إظهار المستويات في الأسفل",
+        levelBelowHint: "عند فتح الجزيرة الديناميكية، يظهر مستوى الصوت والسطوع وإضاءة لوحة المفاتيح في صف على امتداد حافتها السفلية بدلًا من الصف العلوي.",
         captures: "الالتقاطات",
         newTrack: "مقطوعة جديدة",
         customizeTools: "تخصيص الأدوات",
@@ -1773,11 +1773,11 @@ extension NotchStrings {
         translucentBackground: "خلفية شفافة",
         translucentBackgroundHint: "عند الفتح، تموّه الجزيرة الديناميكية ما خلفها باستخدام مادة النظام.",
         translucentBackgroundGlassHint: "Liquid Glass مفعّل، لذا تستخدمه الجزيرة الديناميكية بدلًا من ذلك.",
-        restingGlass: "Glass instead of black",
-        restingGlassHint: "When closed, Dynamic Island shows the screen behind it instead of solid black.",
-        restingGlassTransparency: "Transparency",
-        restingGlassTransparencyHint: "At 100%, the glass is not darkened.",
-        restingGlassFrost: "Frost",
-        restingGlassFrostHint: "How strongly the glass blurs what is behind it. At 0%, it stays clear."
+        restingGlass: "زجاج بدلًا من الأسود",
+        restingGlassHint: "عند الإغلاق، تعرض الجزيرة الديناميكية الشاشة التي خلفها بدلًا من الأسود الكامل.",
+        restingGlassTransparency: "الشفافية",
+        restingGlassTransparencyHint: "عند 100%، لا يُعتّم الزجاج.",
+        restingGlassFrost: "الضبابية",
+        restingGlassFrostHint: "مدى قوة تمويه الزجاج لما خلفه. عند 0%، يبقى صافيًا."
     )
 }
