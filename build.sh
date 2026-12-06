@@ -723,7 +723,7 @@ if [[ -z "$ACTOOL_BIN" ]]; then
 else
     echo "▸ Compiling adaptive icon catalog…"
     # actool crashes on File Provider-synced paths, so compile a local copy.
-    ditto "Resources/Brand/AppIcon.icon" "$ICON_TMP/AppIcon.icon"
+    cp -pRX "Resources/Brand/AppIcon.icon" "$ICON_TMP/AppIcon.icon"
     # Xcode 27 beta actool requires the --compile target directory to already exist.
     mkdir -p "$ICON_TMP/catalog"
     if "$ACTOOL_BIN" "$ICON_TMP/AppIcon.icon" \
@@ -985,7 +985,7 @@ if (( !DEV || !INSTALL )); then
     mkdir -p "$STAGE_DIRECTORY"
     BUILD_STAGE="$STAGE_DIRECTORY/$APP_NAME.app"
     rm -rf "$BUILD_STAGE"
-    ditto --noextattr --noqtn "$STAGE" "$BUILD_STAGE"
+    cp -pRX "$STAGE" "$BUILD_STAGE"
     xattr -c -r "$BUILD_STAGE" 2>/dev/null || true
     if ! codesign --verify --deep --strict "$BUILD_STAGE" >/dev/null 2>&1; then
         if xattr -lr "$BUILD_STAGE" 2>/dev/null | grep -Eq 'com\.apple\.(FinderInfo|ResourceFork|provenance|fileprovider)'; then
@@ -1014,7 +1014,7 @@ if (( INSTALL )); then
     fi
     INSTALL_DEST="/Applications/$APP_NAME.app"
     rm -rf "$INSTALL_DEST"
-    ditto --noextattr --noqtn "$STAGE" "$INSTALL_DEST"
+    cp -pRX "$STAGE" "$INSTALL_DEST"
     sign_installed_bundle "$INSTALL_DEST"
     echo "✓ Installed: $INSTALL_DEST"
 fi
