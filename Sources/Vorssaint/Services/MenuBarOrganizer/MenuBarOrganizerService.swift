@@ -814,7 +814,6 @@ final class MenuBarOrganizerService: ObservableObject {
         }
         if afterReveal { waitForReturningItems() }
         var items = movableItems()
-        let bar = CGDisplayBounds(CGMainDisplayID())
         var moved = 0
         var failed = 0
         let plan = MenuBarMovePlanner.plan(current: items.map(\.identity), target: target)
@@ -826,6 +825,7 @@ final class MenuBarOrganizerService: ObservableObject {
                 let frames = Dictionary(items.map { ($0.identity, $0.frame) }, uniquingKeysWith: { first, _ in first })
                 guard let frame = frames[move.item],
                       let drop = MenuBarMovePlanner.dropPoint(for: move, frames: frames, order: order) else { break }
+                let bar = displayBounds(containing: frame)
                 let aim = CGPoint(x: min(max(drop.x, bar.minX + 1), bar.maxX - 1), y: drop.y)
                 guard MenuBarItemMover.commandDrag(from: CGPoint(x: frame.midX, y: frame.midY), to: aim) else {
                     refused = true
@@ -848,6 +848,15 @@ final class MenuBarOrganizerService: ObservableObject {
             if cancellation.isCancelled { break }
         }
         return (moved, failed)
+    }
+
+    /// The display under an item: the walk reads the bar the apps laid out
+    /// their items in, which need not be the main display's.
+    private static func displayBounds(containing frame: CGRect) -> CGRect {
+        var display = CGMainDisplayID()
+        var count: UInt32 = 0
+        CGGetDisplaysWithPoint(CGPoint(x: frame.midX, y: frame.midY), 1, &display, &count)
+        return CGDisplayBounds(count > 0 ? display : CGMainDisplayID())
     }
 
     /// Icons return one by one after the restriction lifts; a plan made from

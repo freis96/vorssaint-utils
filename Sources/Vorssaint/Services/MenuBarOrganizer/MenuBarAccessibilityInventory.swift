@@ -6,8 +6,8 @@ import ApplicationServices
 import Darwin
 import Security
 
-/// Reads the menu bar items of the main display from MenuBarAgent's
-/// Accessibility tree. On macOS 27 the agent composites the bar itself, so the
+/// Reads the menu bar items from MenuBarAgent's Accessibility tree, in the bar
+/// of the display the apps last laid out their items in. On macOS 27 the agent composites the bar itself, so the
 /// window list no longer shows status items and this tree is the only inventory.
 ///
 /// Shape, one group per item:
@@ -43,7 +43,7 @@ enum MenuBarAccessibilityInventory {
         walkElements().map(\.item)
     }
 
-    /// The Accessibility element behind one item of the main bar: the app-owned
+    /// The Accessibility element behind one item of the bar: the app-owned
     /// leaf of a third-party item, the AXMenuBarItem of a system item. Walks off
     /// the main thread and answers on it; nil when the item is not in the bar.
     static func locate(_ identity: MenuBarItemIdentity, completion: @escaping (AXUIElement?) -> Void) {
@@ -64,13 +64,20 @@ enum MenuBarAccessibilityInventory {
         let application = AXUIElementCreateApplication(agentPID)
         AXUIElementSetMessagingTimeout(application, messagingTimeout)
 
-        // Every display has a bar window. Only the main one counts: mixing
-        // displays would compare frames from different bars.
+        // Every display has a bar window, and the apps lay out their items in
+        // the one last used. Read each and keep one: mixing displays would
+        // compare frames from different bars.
         let origin = CGDisplayBounds(CGMainDisplayID()).origin
-        guard let window = children(of: application).first(where: {
-            role(of: $0) == kAXWindowRole && frame(of: $0)?.origin == origin
-        }) else { return [] }
+        let windows = children(of: application).filter { role(of: $0) == kAXWindowRole }
+        let walks = windows.map { walk(window: $0, agentPID: agentPID) }
+        guard let chosen = MenuBarOrganizerPolicy.barToRead(
+            namedItems: walks.map(\.count),
+            mainIndex: windows.firstIndex { frame(of: $0)?.origin == origin }) else { return [] }
+        return walks[chosen]
+    }
 
+    /// One display's bar, left to right.
+    private static func walk(window: AXUIElement, agentPID: pid_t) -> [(item: MenuBarItemSnapshot, element: AXUIElement)] {
         // Left to right before anything is named: an unnamed item is numbered
         // by its place among its app's items.
         let groups = children(of: window)

@@ -184,6 +184,18 @@ enum MenuBarOrganizerPolicy {
             && !item.identity.bundleID.isEmpty && item.identity.bundleID != ownBundleID
     }
 
+    /// Which display's bar to read, by how many items each one named. Every
+    /// display has a bar, but the apps lay out their items only in the bar
+    /// last used; the others name just the agent's system items. A tie keeps
+    /// the main display.
+    static func barToRead(namedItems: [Int], mainIndex: Int?) -> Int? {
+        guard let most = namedItems.max() else { return nil }
+        if let mainIndex, namedItems.indices.contains(mainIndex), namedItems[mainIndex] == most {
+            return mainIndex
+        }
+        return namedItems.firstIndex(of: most)
+    }
+
     /// Whether a ⌘-drag may move the item: not the pinned system items, and
     /// not the agent's items the organizer does not know.
     static func isMovable(_ identity: MenuBarItemIdentity) -> Bool {

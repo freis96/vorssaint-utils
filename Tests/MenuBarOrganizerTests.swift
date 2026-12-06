@@ -41,6 +41,7 @@ enum MenuBarOrganizerTests {
         icons(suite)
         identities(suite)
         inventoryElements(suite)
+        barChoice(suite)
         settingsActions(suite)
         revealActions(suite)
         systemItems(suite)
@@ -282,6 +283,22 @@ enum MenuBarOrganizerTests {
         suite.expect(repeated != first && repeated.title == "ident-1", "a repeated name stays distinct")
         let other = MenuBarItemIdentity.make(bundleID: "b", identifier: "ident", description: nil, taken: [first])
         suite.expect(other.title == "ident", "names only collide within one bundle")
+    }
+
+    /// Measured on macOS 27.2 with a MacBook and two DisplayLink monitors:
+    /// after a click on a monitor's bar, the apps lay out their items there,
+    /// and the main bar names only its six system items.
+    private static func barChoice(_ suite: TestSuite) {
+        suite.expect(MenuBarOrganizerPolicy.barToRead(namedItems: [6, 6, 14], mainIndex: 0) == 2,
+                     "the bar the apps last laid out their items in is read, even off the main display")
+        suite.expect(MenuBarOrganizerPolicy.barToRead(namedItems: [14, 6, 6], mainIndex: 0) == 0,
+                     "the main bar is read while the apps lay out their items there")
+        suite.expect(MenuBarOrganizerPolicy.barToRead(namedItems: [6, 6, 6], mainIndex: 1) == 1,
+                     "with every icon hidden, the main bar is read as before")
+        suite.expect(MenuBarOrganizerPolicy.barToRead(namedItems: [3, 3], mainIndex: nil) == 0,
+                     "without a main bar, the first of the fullest bars is read")
+        suite.expect(MenuBarOrganizerPolicy.barToRead(namedItems: [], mainIndex: nil) == nil,
+                     "no bar, nothing to read")
     }
 
     private static func systemItems(_ suite: TestSuite) {
