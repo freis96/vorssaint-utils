@@ -120,6 +120,8 @@ final class MenuBarOrganizerService: ObservableObject {
     private var launchRevealStarted: TimeInterval = 0
     private var launchRevealDeadline: TimeInterval = 0
     private var applyCancellation: Cancellation?
+    /// The epoch of an order restore that a click may cut short.
+    private var recollapsibleRestore: Int?
     private var workspaceTokens: [NSObjectProtocol] = []
     private var launchObserver: NSKeyValueObservation?
     private var accessibilityObserver: AnyCancellable?
@@ -217,7 +219,8 @@ final class MenuBarOrganizerService: ObservableObject {
             shelf.toggle(anchor: collapser.anchorFrame)
             refreshIcon()
         case .expanded: collapse()
-        case .off, .applying: break
+        case .applying: collapseDuringRestore()
+        case .off: break
         }
     }
 
@@ -254,7 +257,26 @@ final class MenuBarOrganizerService: ObservableObject {
             return
         }
         restrictExpanded()
-        restoreOrderAfterReveal(token: epoch, collapseAfterwards: false)
+        restoreOrderAfterReveal(token: epoch, collapseAfterwards: false, recollapsible: true)
+    }
+
+    /// Hides the icons again while an expand is still restoring their order.
+    /// The bar is mid-move, so the boundary is not read: the remembered set is
+    /// asserted again, and the next expand restores the order.
+    private func collapseDuringRestore() {
+        guard recollapsibleRestore == epoch else { return }
+        advance()
+        state = .expanded
+        let restricted = activate(hiding: hidden, for: "collapse during restore") { [weak self] failure in
+            guard let self else { return }
+            if let failure {
+                self.failOpen(.activationFailed(failure))
+                return
+            }
+            self.state = .collapsed
+            self.collapser.setCollapsed(true, shelfOpen: false)
+        }
+        if !restricted { failOpen(.nothingToHide) }
     }
 
     /// An expanded bar still keeps the never-shown apps out; without any the
@@ -667,7 +689,8 @@ final class MenuBarOrganizerService: ObservableObject {
                 let missing = self.awaitedLaunches.subtracting(present).sorted()
                 Self.log.notice("launch reveal ends, expired: \(expired, privacy: .public), no icon from \(missing, privacy: .public)")
                 self.awaitedLaunches.removeAll()
-                self.restoreOrderAfterReveal(token: token, collapseAfterwards: self.state == .collapsed)
+                self.restoreOrderAfterReveal(token: token, collapseAfterwards: self.state == .collapsed,
+                                             recollapsible: false)
             }
         }
     }
@@ -723,8 +746,9 @@ final class MenuBarOrganizerService: ObservableObject {
     /// collapser. Restore the last unrestricted order before adopting a new
     /// partition, otherwise showing icons would change which ones hide.
     /// New icons retain the planner's usual position at the left end.
-    private func restoreOrderAfterReveal(token: Int, collapseAfterwards: Bool) {
+    private func restoreOrderAfterReveal(token: Int, collapseAfterwards: Bool, recollapsible: Bool) {
         let order = inventory.map(\.identity)
+        recollapsibleRestore = recollapsible ? token : nil
         let cancellation = Cancellation()
         applyCancellation = cancellation
         state = .applying

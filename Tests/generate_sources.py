@@ -63,6 +63,8 @@ def main():
                         "    func expand()")
           + declaration("Sources/Vorssaint/Services/MenuBarOrganizer/MenuBarOrganizerService.swift",
                         "    func refreshAutoRehide()")
+          + declaration("Sources/Vorssaint/Services/MenuBarOrganizer/MenuBarOrganizerService.swift",
+                        "    private func collapseDuringRestore()").replace("private func", "func", 1)
           + "}\n}\n")
     write("MenuBarOrganizerSettingsActions.swift", "import Foundation\n"
           + "extension MenuBarOrganizerTests.SettingsActions {\nfinal class View: Fixture {\n"

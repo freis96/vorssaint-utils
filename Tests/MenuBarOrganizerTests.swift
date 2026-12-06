@@ -44,6 +44,7 @@ enum MenuBarOrganizerTests {
         barChoice(suite)
         settingsActions(suite)
         revealActions(suite)
+        clickDuringRestore(suite)
         systemItems(suite)
         availability(suite)
         partition(suite)
@@ -180,6 +181,7 @@ enum MenuBarOrganizerTests {
 
     enum RevealActions {
         enum State { case off, expanded, collapsed, applying }
+        enum Problem: Equatable { case nothingToHide, activationFailed(String) }
         final class Collapser {
             var collapsed = true
             func setCollapsed(_ collapsed: Bool, shelfOpen: Bool) { self.collapsed = collapsed }
@@ -197,14 +199,33 @@ enum MenuBarOrganizerTests {
             var rehideTimer: RehideTimer?
             var scheduledTimers = 0
             var restorations: [(Int, Bool)] = []
-            func advance() { epoch += 1 }
+            var recollapsibleRestore: Int?
+            var hidden = MenuBarHiddenSet()
+            var activationRestricts = true
+            var activations: [(MenuBarHiddenSet, String)] = []
+            var activationAnswer: ((String?) -> Void)?
+            var failures: [Problem] = []
+            @discardableResult
+            func advance() -> Int {
+                epoch += 1
+                return epoch
+            }
             func release(_ reason: String) { releases.append(reason) }
             func restrictExpanded() { expandedRestrictions += 1 }
             func scheduleAutoRehide() { scheduledTimers += 1 }
-            func restoreOrderAfterReveal(token: Int, collapseAfterwards: Bool) {
+            func restoreOrderAfterReveal(token: Int, collapseAfterwards: Bool, recollapsible: Bool) {
                 restorations.append((token, collapseAfterwards))
+                recollapsibleRestore = recollapsible ? token : nil
                 state = .applying
             }
+            func activate(hiding hidden: MenuBarHiddenSet, for purpose: String,
+                          completion: @escaping (String?) -> Void) -> Bool {
+                guard activationRestricts else { return false }
+                activations.append((hidden, purpose))
+                activationAnswer = completion
+                return true
+            }
+            func failOpen(_ reason: Problem) { failures.append(reason) }
         }
     }
 
@@ -236,6 +257,50 @@ enum MenuBarOrganizerTests {
         service.state = .collapsed
         service.refreshAutoRehide()
         suite.expect(service.scheduledTimers == 1, "a collapsed bar does not start an unnecessary rehide timer")
+    }
+
+    private static func clickDuringRestore(_ suite: TestSuite) {
+        let service = RevealActions.Service()
+        service.hidden.bundles = ["com.example.hidden"]
+        service.expand()
+        let restoring = service.epoch
+        service.collapseDuringRestore()
+        suite.expect(service.epoch == restoring + 1 && service.activations.count == 1
+                        && service.activations[0].0 == service.hidden && service.state == .expanded,
+                     "a click while an expand restores the order asserts the remembered hidden set without reading the moving bar")
+        service.activationAnswer?(nil)
+        suite.expect(service.state == .collapsed && service.collapser.collapsed && service.failures.isEmpty,
+                     "the bar counts as collapsed once that restriction is live")
+
+        service.expand()
+        service.collapseDuringRestore()
+        service.activationAnswer?("denied")
+        suite.expect(service.failures == [.activationFailed("denied")], "a refused restriction fails open")
+
+        service.state = .collapsed
+        service.expand()
+        service.activationRestricts = false
+        service.collapseDuringRestore()
+        suite.expect(service.failures.last == .nothingToHide, "a remembered set that hides nothing fails open")
+        service.activationRestricts = true
+
+        service.state = .collapsed
+        service.restoreOrderAfterReveal(token: service.advance(), collapseAfterwards: true, recollapsible: false)
+        var activations = service.activations.count
+        var epoch = service.epoch
+        service.collapseDuringRestore()
+        suite.expect(service.activations.count == activations && service.epoch == epoch && service.state == .applying,
+                     "a click during a launch reveal leaves its restore alone")
+
+        service.state = .collapsed
+        service.expand()
+        service.advance()
+        service.state = .applying
+        activations = service.activations.count
+        epoch = service.epoch
+        service.collapseDuringRestore()
+        suite.expect(service.activations.count == activations && service.epoch == epoch,
+                     "a click during a Settings apply leaves it alone")
     }
 
     private static func icons(_ suite: TestSuite) {
